@@ -1,0 +1,68 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.24'
+    }
+}
+
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+}
+apply plugin: 'net.minecraftforge.gradle'
+
+group = 'com.infinityium'
+version = '1.0.0'
+archivesBaseName = 'infinityium'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods { infinityium { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+    }
+}
+
+repositories { }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def replaceProperties = [minecraft_version: '1.20.1', forge_version: '47.3.0',
+                             mod_id: 'infinityium', mod_name: 'Infinityium',
+                             mod_license: 'All Rights Reserved', mod_version: project.version,
+                             mod_authors: 'Infinityium', mod_description: 'The Eternal God Set']
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title': 'infinityium',
+                'Specification-Vendor': 'Infinityium',
+                'Specification-Version': '1',
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor': 'Infinityium'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
